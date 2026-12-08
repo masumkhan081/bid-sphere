@@ -18,23 +18,25 @@ export default function SettingsPage() {
 
   if (session.isLoading) {
     return (
-      <main className="container mx-auto px-4 py-8 max-w-2xl space-y-6">
+      <main className="container py-8 md:py-10 space-y-6">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 max-w-2xl rounded-xl" />
       </main>
     );
   }
 
   if (!session.data) {
     return (
-      <main className="container mx-auto px-4 py-16 max-w-md text-center space-y-4">
-        <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-          <Settings className="h-6 w-6" />
+      <main className="container py-16">
+        <div className="mx-auto max-w-md text-center space-y-4">
+          <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+            <Settings className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">Sign in to view settings</h1>
+          <Button asChild className="w-full">
+            <Link href="/auth/login?next=/settings">Sign in</Link>
+          </Button>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Sign in to view settings</h1>
-        <Button asChild className="w-full">
-          <Link href="/auth/login?next=/settings">Sign in</Link>
-        </Button>
       </main>
     );
   }
@@ -46,13 +48,13 @@ export default function SettingsPage() {
   };
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-2xl space-y-8">
+    <main className="container py-8 md:py-10 space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
         <p className="text-muted-foreground mt-1">Manage security, notifications, and account settings.</p>
       </div>
 
-      <div className="space-y-6">
+      <div className="max-w-2xl space-y-6">
         {/* Security / Password */}
         <div className="rounded-xl border bg-card p-6 space-y-4">
           <div className="flex items-center gap-3">

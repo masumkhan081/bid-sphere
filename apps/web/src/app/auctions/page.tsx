@@ -34,7 +34,7 @@ export default async function AuctionsPage({
   });
 
   return (
-    <main className="container py-8 md:py-12">
+    <main className="container py-8 md:py-10">
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight">Auctions</h1>
         <p className="text-muted-foreground mt-2">Browse and bid on live items.</p>

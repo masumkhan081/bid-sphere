@@ -16,7 +16,7 @@ export default function MyBidsPage() {
 
   if (session.isLoading) {
     return (
-      <main className="container mx-auto px-4 py-8 max-w-4xl space-y-6">
+      <main className="container py-8 md:py-10 space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-64 w-full rounded-xl" />
       </main>
@@ -25,21 +25,23 @@ export default function MyBidsPage() {
 
   if (!session.data) {
     return (
-      <main className="container mx-auto px-4 py-16 max-w-md text-center space-y-4">
-        <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-          <Gavel className="h-6 w-6" />
+      <main className="container py-16">
+        <div className="mx-auto max-w-md text-center space-y-4">
+          <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+            <Gavel className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">Sign in to view your bids</h1>
+          <p className="text-sm text-muted-foreground">Track all active bids and auction outcomes in one place.</p>
+          <Button asChild className="w-full">
+            <Link href="/auth/login?next=/bids">Sign in</Link>
+          </Button>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Sign in to view your bids</h1>
-        <p className="text-sm text-muted-foreground">Track all active bids and auction outcomes in one place.</p>
-        <Button asChild className="w-full">
-          <Link href="/auth/login?next=/bids">Sign in</Link>
-        </Button>
       </main>
     );
   }
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-4xl space-y-6">
+    <main className="container py-8 md:py-10 space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">My Bids</h1>
         <p className="text-muted-foreground mt-1">History of all bids you have placed across auctions.</p>

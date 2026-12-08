@@ -7,7 +7,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   await requireAuth({ roles: ['SELLER'], callbackPath: '/seller' });
 
   return (
-    <div className="container py-8 md:py-12 flex flex-col md:flex-row gap-8">
+    <div className="container py-8 md:py-10 flex flex-col md:flex-row gap-8">
       <aside className="w-full md:w-64 shrink-0 space-y-2">
         <div className="font-semibold px-3 py-2 text-lg">Seller Dashboard</div>
         <nav className="flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">

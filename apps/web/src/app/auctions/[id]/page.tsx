@@ -49,7 +49,7 @@ export default async function AuctionDetailPage({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <main className="container py-8 md:py-12">
+      <main className="container py-8 md:py-10">
         <AuctionDetailClient id={id} />
       </main>
     </HydrationBoundary>

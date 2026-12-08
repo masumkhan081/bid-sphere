@@ -47,31 +47,33 @@ export default function ProfilePage() {
 
   if (session.isLoading || isLoading) {
     return (
-      <main className="container mx-auto px-4 py-8 max-w-2xl space-y-6">
+      <main className="container py-8 md:py-10 space-y-6">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 max-w-2xl rounded-xl" />
       </main>
     );
   }
 
   if (!session.data) {
     return (
-      <main className="container mx-auto px-4 py-16 max-w-md text-center space-y-4">
-        <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-          <User className="h-6 w-6" />
+      <main className="container py-16">
+        <div className="mx-auto max-w-md text-center space-y-4">
+          <div className="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+            <User className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">Sign in to view your profile</h1>
+          <Button asChild className="w-full">
+            <Link href="/auth/login?next=/profile">Sign in</Link>
+          </Button>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Sign in to view your profile</h1>
-        <Button asChild className="w-full">
-          <Link href="/auth/login?next=/profile">Sign in</Link>
-        </Button>
       </main>
     );
   }
 
   if (isError || !profile) {
     return (
-      <main className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+      <main className="container py-8 md:py-10">
+        <div className="max-w-2xl rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           Failed to load profile. Please refresh or try again.
         </div>
       </main>
@@ -83,13 +85,13 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-2xl space-y-8">
+    <main className="container py-8 md:py-10 space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
         <p className="text-muted-foreground mt-1">Manage your public personal details and contact information.</p>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 space-y-6">
+      <div className="max-w-2xl rounded-xl border bg-card p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b">
           <div className="flex items-center gap-4">
             <div className="h-16 w-16 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xl uppercase">
