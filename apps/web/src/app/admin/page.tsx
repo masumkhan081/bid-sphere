@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Console | Auction Platform',
+  title: 'Admin Console',
 };
 
 export default function AdminOverviewPage() {

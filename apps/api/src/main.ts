@@ -31,7 +31,7 @@ async function bootstrap(): Promise<void> {
 
   // Socket.IO with Redis pub/sub for cross-instance fan-out.
   const redis = app.get<RedisClient>(REDIS);
-  const wsAdapter = new RedisIoAdapter(app, redis);
+  const wsAdapter = new RedisIoAdapter(app, redis, env.config.CORS_ORIGINS);
   wsAdapter.prepare();
   app.useWebSocketAdapter(wsAdapter);
 

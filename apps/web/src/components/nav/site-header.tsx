@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { getServerSession } from '@/lib/auth/session.server';
 import { DesktopNav } from './desktop-nav';
-import { MobileDrawer } from './mobile-drawer';
+import { MobileDrawer, MobileHeaderAuth } from './mobile-drawer';
 
 /**
  * Top-level site header. Server component — reads the session via the cached
@@ -32,22 +33,14 @@ export async function SiteHeader() {
         {/* Mobile brand — only visible when drawer is closed on small screens */}
         <div className="flex flex-1 items-center justify-center md:hidden">
           {/* Centered brand on mobile; DesktopNav shows its own brand on md+ */}
-          <a href="/" className="text-sm font-semibold tracking-tight">
-            Auction
-          </a>
+          <Link href="/" className="text-sm font-semibold tracking-tight">
+            Bid Sphere
+          </Link>
         </div>
 
-        {/* Spacer to push auth buttons to the right on mobile */}
+        {/* Mobile auth controls */}
         <div className="flex items-center gap-2 md:hidden">
-          {!session && (
-            <a
-              href="/auth/login"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              id="mobile-header-login"
-            >
-              Sign in
-            </a>
-          )}
+          <MobileHeaderAuth session={session} />
         </div>
       </div>
     </header>

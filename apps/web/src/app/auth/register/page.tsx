@@ -9,10 +9,12 @@ export const metadata: Metadata = { title: 'Create account' };
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; role?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, role } = await searchParams;
   await redirectIfAuthenticated(next ?? '/');
+
+  const initialRole = role === 'SELLER' ? 'SELLER' : 'BIDDER';
 
   return (
     <Card>
@@ -21,7 +23,7 @@ export default async function RegisterPage({
         <CardDescription>Choose how you want to use the platform.</CardDescription>
       </CardHeader>
       <CardContent>
-        <RegisterForm next={next ?? null} />
+        <RegisterForm next={next ?? null} initialRole={initialRole} />
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{' '}
           <Link href="/auth/login" className="font-medium text-foreground hover:underline">

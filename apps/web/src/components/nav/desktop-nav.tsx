@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { AuthSession } from '@auction/shared';
 import { canAccess } from '@/lib/auth/can-access';
+import { useSession } from '@/lib/auth/use-session';
 import { Button } from '@/components/ui/button';
 import { ADMIN_NAV, AUTH_NAV, PUBLIC_NAV, SELLER_NAV, type NavLink } from './nav-config';
 import { UserMenu } from './user-menu';
@@ -13,17 +14,19 @@ interface DesktopNavProps {
 }
 
 /**
- * Desktop nav row — hidden below `md`. Client component only because it reads
- * `usePathname` for active-link styling. Session is passed as a prop from the
- * RSC parent (`SiteHeader`) so no client query is needed here.
+ * Desktop nav row — hidden below `md`. Seeded with the SSR session prop from
+ * `SiteHeader` and subscribed to React Query `useSession()` so client-side
+ * login/logout updates the navbar instantaneously without waiting for SSR.
  */
 export function DesktopNav({ session }: DesktopNavProps) {
   const pathname = usePathname();
-  const role = session?.user.role;
+  const { data: clientSession } = useSession();
+  const activeSession = clientSession !== undefined ? clientSession : session;
+  const role = activeSession?.user.role;
 
   const links: NavLink[] = [
     ...PUBLIC_NAV,
-    ...(session ? AUTH_NAV : []),
+    ...(activeSession ? AUTH_NAV : []),
     ...(canAccess(role, ['SELLER']) ? SELLER_NAV : []),
     ...(canAccess(role, ['ADMIN']) ? ADMIN_NAV : []),
   ];
@@ -32,7 +35,7 @@ export function DesktopNav({ session }: DesktopNavProps) {
     <div className="hidden md:flex md:flex-1 md:items-center md:gap-6">
       {/* Brand */}
       <Link href="/" className="mr-4 shrink-0 text-sm font-semibold tracking-tight">
-        Auction
+        Bid Sphere
       </Link>
 
       {/* Primary links */}
@@ -66,8 +69,8 @@ export function DesktopNav({ session }: DesktopNavProps) {
 
       {/* Auth controls */}
       <div className="flex items-center gap-2">
-        {session ? (
-          <UserMenu session={session} />
+        {activeSession ? (
+          <UserMenu session={activeSession} />
         ) : (
           <>
             <Button asChild variant="ghost" size="sm" id="desktop-nav-login">

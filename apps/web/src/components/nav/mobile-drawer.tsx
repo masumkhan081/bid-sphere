@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { AuthSession } from '@auction/shared';
 import { canAccess } from '@/lib/auth/can-access';
 import { useLogout } from '@/lib/auth/mutations';
+import { useSession } from '@/lib/auth/use-session';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -15,13 +16,8 @@ import {
   SheetTitle,
   SheetClose,
 } from '@/components/ui/sheet';
-import {
-  ADMIN_NAV,
-  AUTH_NAV,
-  PUBLIC_NAV,
-  SELLER_NAV,
-  type NavLink,
-} from './nav-config';
+import { USER_MENU_ITEMS, ADMIN_NAV, AUTH_NAV, PUBLIC_NAV, SELLER_NAV, type NavLink } from './nav-config';
+import { UserMenu } from './user-menu';
 
 interface MobileDrawerProps {
   session: AuthSession | null;
@@ -38,12 +34,14 @@ export function MobileDrawer({ session }: MobileDrawerProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const logout = useLogout('/');
+  const { data: clientSession } = useSession();
+  const activeSession = clientSession !== undefined ? clientSession : session;
 
-  const role = session?.user.role;
+  const role = activeSession?.user.role;
 
   const links: NavLink[] = [
     ...PUBLIC_NAV,
-    ...(session ? AUTH_NAV : []),
+    ...(activeSession ? AUTH_NAV : []),
     ...(canAccess(role, ['SELLER']) ? SELLER_NAV : []),
     ...(canAccess(role, ['ADMIN']) ? ADMIN_NAV : []),
   ];
@@ -70,7 +68,7 @@ export function MobileDrawer({ session }: MobileDrawerProps) {
             <SheetTitle asChild>
               <SheetClose asChild>
                 <Link href="/" className="text-sm font-semibold tracking-tight">
-                  Auction
+                  Bid Sphere
                 </Link>
               </SheetClose>
             </SheetTitle>
@@ -108,16 +106,28 @@ export function MobileDrawer({ session }: MobileDrawerProps) {
 
             {/* Auth section at the bottom of drawer */}
             <div className="mt-4 border-t px-3 pt-4">
-              {session ? (
+              {activeSession ? (
                 <>
                   <div className="mb-2 px-3">
-                    <p className="truncate text-sm font-medium">{session.user.fullName}</p>
-                    <p className="truncate text-xs text-muted-foreground">{session.user.email}</p>
-                    {!session.user.emailVerified && (
+                    <p className="truncate text-sm font-medium">{activeSession.user.fullName}</p>
+                    <p className="truncate text-xs text-muted-foreground">{activeSession.user.email}</p>
+                    {!activeSession.user.emailVerified && (
                       <span className="mt-1 inline-flex items-center rounded-sm bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
                         Email unverified
                       </span>
                     )}
+                  </div>
+                  <div className="mb-2 space-y-0.5">
+                    {USER_MENU_ITEMS.map((item) => (
+                      <SheetClose key={item.href} asChild>
+                        <Link
+                          href={item.href}
+                          className="block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                        >
+                          {item.label}
+                        </Link>
+                      </SheetClose>
+                    ))}
                   </div>
                   <Button
                     variant="ghost"
@@ -156,5 +166,28 @@ export function MobileDrawer({ session }: MobileDrawerProps) {
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+/**
+ * Right-side mobile header auth slot. Seeded from SSR `session` and reactive
+ * to client login/logout so the mobile bar never lags behind client mutations.
+ */
+export function MobileHeaderAuth({ session }: MobileDrawerProps) {
+  const { data: clientSession } = useSession();
+  const activeSession = clientSession !== undefined ? clientSession : session;
+
+  if (activeSession) {
+    return <UserMenu session={activeSession} />;
+  }
+
+  return (
+    <Link
+      href="/auth/login"
+      className="rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+      id="mobile-header-login"
+    >
+      Sign in
+    </Link>
   );
 }

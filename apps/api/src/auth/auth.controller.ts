@@ -48,6 +48,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthSession> {
+    this.setPrivateNoStore(res);
     const result = await this.auth.register(body, this.contextFrom(req));
     this.tokens.setAuthCookies(res, { access: result.accessToken, refresh: result.refreshToken });
     return result.session;
@@ -61,6 +62,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthSession> {
+    this.setPrivateNoStore(res);
     const result = await this.auth.login(body, this.contextFrom(req));
     this.tokens.setAuthCookies(res, { access: result.accessToken, refresh: result.refreshToken });
     return result.session;
@@ -73,6 +75,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthSession> {
+    this.setPrivateNoStore(res);
     const presented = this.readRefreshCookie(req);
     if (!presented) {
       this.tokens.clearAuthCookies(res);
@@ -90,6 +93,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
+    this.setPrivateNoStore(res);
     const presented = this.readRefreshCookie(req);
     await this.auth.logout(presented);
     this.tokens.clearAuthCookies(res);
@@ -133,11 +137,30 @@ export class AuthController {
   }
 
   @Get('me')
-  async me(@CurrentUser() user: RequestUser): Promise<AuthSession> {
+  async me(
+    @CurrentUser() user: RequestUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthSession> {
+    this.setPrivateNoStore(res);
     return this.auth.getSession(user.id);
   }
 
+  @Get('socket-token')
+  async socketToken(
+    @CurrentUser() user: RequestUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ token: string }> {
+    this.setPrivateNoStore(res);
+    return { token: this.tokens.signSocketToken(user.id) };
+  }
+
   // ─── helpers ─────────────────────────────────────────────────────────────
+
+  private setPrivateNoStore(res: Response): void {
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Vary', 'Cookie');
+  }
 
   private contextFrom(req: Request): { ipAddress: string | null; userAgent: string | null } {
     const xff = req.headers['x-forwarded-for'];

@@ -26,13 +26,12 @@ export async function apiFetchServer<T>(
   const url = `${env.API_INTERNAL_URL}${path.startsWith('/api') ? path : `/api${path}`}`;
 
   const cookieStore = await cookies();
-  const cookieHeader = cookieStore
-    .getAll()
-    .map((c) => `${c.name}=${encodeURIComponent(c.value)}`)
-    .join('; ');
+  const accessCookie = cookieStore.get(env.COOKIE_ACCESS_NAME);
 
   const headers = new Headers((init ?? {}).headers);
-  if (cookieHeader) headers.set('Cookie', cookieHeader);
+  if (accessCookie) {
+    headers.set('Cookie', `${accessCookie.name}=${accessCookie.value}`);
+  }
 
   let res: Response;
   try {

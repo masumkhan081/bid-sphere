@@ -21,6 +21,7 @@ export class RedisIoAdapter extends IoAdapter {
   constructor(
     app: INestApplicationContext,
     private readonly redis: Redis,
+    private readonly corsOrigins: string[] = [],
   ) {
     super(app);
   }
@@ -35,7 +36,17 @@ export class RedisIoAdapter extends IoAdapter {
   }
 
   override createIOServer(port: number, options?: ServerOptions): Server {
-    const server = super.createIOServer(port, options) as Server;
+    const server = super.createIOServer(port, {
+      ...options,
+      ...(this.corsOrigins.length > 0
+        ? {
+            cors: {
+              origin: this.corsOrigins,
+              credentials: true,
+            },
+          }
+        : {}),
+    }) as Server;
     server.adapter(this.adapterFactory);
     return server;
   }

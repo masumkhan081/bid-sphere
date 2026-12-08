@@ -6,8 +6,8 @@ import { AuctionListClient } from './auction-list-client';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 
 export const metadata: Metadata = {
-  title: 'Auctions | Auction Platform',
-  description: 'Browse live and upcoming auctions.',
+  title: 'Auctions',
+  description: 'Browse live and upcoming auctions on Bid Sphere.',
 };
 
 export default async function AuctionsPage({

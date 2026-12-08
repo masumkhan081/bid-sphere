@@ -19,15 +19,30 @@ import {
  * promise so we don't burn N rotations for N parallel requests.
  */
 
+const apiBasePrefix = clientEnv.NEXT_PUBLIC_API_URL.startsWith('/')
+  ? clientEnv.NEXT_PUBLIC_API_URL.replace(/\/+$/, '') || '/api'
+  : '/api';
+
+const buildProxyUrl = (path: string): string => {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const subPath = normalized.startsWith('/api/')
+    ? normalized.slice('/api'.length)
+    : normalized === '/api'
+      ? ''
+      : normalized;
+  return `${apiBasePrefix}${subPath}`;
+};
+
 let inFlightRefresh: Promise<void> | null = null;
 
 const triggerRefresh = async (): Promise<void> => {
   if (!inFlightRefresh) {
     inFlightRefresh = (async () => {
-      const res = await fetch(`${clientEnv.NEXT_PUBLIC_API_URL}/api/auth/refresh`, {
+      const res = await fetch(buildProxyUrl('/auth/refresh'), {
         method: 'POST',
         credentials: 'include',
         headers: { Accept: 'application/json' },
+        cache: 'no-store',
       });
       if (!res.ok) {
         throw new AuthError({
@@ -45,13 +60,14 @@ const triggerRefresh = async (): Promise<void> => {
 
 export async function apiFetch<T>(path: string, init?: RequestInitJson): Promise<T> {
   if (!path.startsWith('/')) path = `/${path}`;
-  const url = `${clientEnv.NEXT_PUBLIC_API_URL}${path.startsWith('/api') ? path : `/api${path}`}`;
+  const url = buildProxyUrl(path);
 
   const send = async (): Promise<Response> => {
     try {
       return await fetch(url, {
         ...buildRequestInit(init),
         credentials: 'include',
+        cache: 'no-store',
       });
     } catch (err) {
       throw new TransportError((err as Error).message);

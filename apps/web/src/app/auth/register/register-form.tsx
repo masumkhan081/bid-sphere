@@ -22,10 +22,16 @@ const ROLE_OPTIONS = [
   { value: 'SELLER', label: 'Seller', description: 'I want to list and sell.' },
 ] as const;
 
-export function RegisterForm({ next }: { next: string | null }) {
+export function RegisterForm({
+  next,
+  initialRole = 'BIDDER',
+}: {
+  next: string | null;
+  initialRole?: 'BIDDER' | 'SELLER';
+}) {
   const register = useRegister(next ? `/auth/verify-email?next=${encodeURIComponent(next)}` : undefined);
   const form = useZodForm(RegisterRequestSchema, {
-    defaultValues: { email: '', password: '', fullName: '', phone: '', role: 'BIDDER' },
+    defaultValues: { email: '', password: '', fullName: '', phone: '', role: initialRole },
   });
 
 

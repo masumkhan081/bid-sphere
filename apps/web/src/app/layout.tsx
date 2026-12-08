@@ -5,8 +5,8 @@ import { getServerSession } from '@/lib/auth/session.server';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Auction', template: '%s · Auction' },
-  description: 'Real-time auction platform.',
+  title: { default: 'Bid Sphere — Live Real-Time Auctions', template: '%s · Bid Sphere' },
+  description: 'Bid Sphere — real-time online auction platform.',
   icons: { icon: '/favicon.ico' },
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Seller Dashboard | Auction Platform',
+  title: 'Seller Dashboard',
 };
 
 export default function SellerOverviewPage() {

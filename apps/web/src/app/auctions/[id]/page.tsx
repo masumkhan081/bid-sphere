@@ -16,7 +16,7 @@ export async function generateMetadata({
     const auction = await apiFetchServer<PublicAuctionDto>(`/auctions/${id}`);
     const product = await apiFetchServer<PublicProductDto>(`/products/${auction.productId}`);
     return {
-      title: `${product.name} | Auction Platform`,
+      title: product.name,
       description: product.description.substring(0, 160),
     };
   } catch {

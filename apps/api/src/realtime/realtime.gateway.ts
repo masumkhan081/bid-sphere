@@ -80,9 +80,16 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   private authenticateHandshake(client: Socket): string | null {
+    // 1. Short-lived socket-specific token in Socket.IO auth payload (cross-origin prod).
+    const authPayload = client.handshake.auth as { token?: unknown } | undefined;
+    if (typeof authPayload?.token === 'string' && authPayload.token.trim()) {
+      const userId = this.tokens.verifySocketToken(authPayload.token.trim());
+      if (userId) return userId;
+    }
+
     const headers = client.handshake.headers;
 
-    // Cookie first (set by /auth/login flow), then Authorization header.
+    // 2. Access cookie fallback (same-host dev).
     const rawCookie = headers.cookie;
     if (typeof rawCookie === 'string') {
       const token = parseCookie(rawCookie, this.env.config.COOKIE_ACCESS_NAME);
@@ -95,6 +102,7 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
       }
     }
 
+    // 3. Bearer token fallback.
     const auth = headers.authorization;
     if (typeof auth === 'string' && auth.startsWith('Bearer ')) {
       try {
